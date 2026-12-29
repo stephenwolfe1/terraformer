@@ -9,6 +9,7 @@ vendor/
 .terraform/
 .terraform-*/
 .terraform.lock.hcl
+!/.terraform.lock.hcl
 *.tfstate
 *.tfstate.*
 *.tfplan

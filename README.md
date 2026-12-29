@@ -180,15 +180,21 @@ make help    # all targets
 `make check` runs the Dockerfile's `check` stage, so it needs only Docker.
 Lint rules live in `.golangci.yml` and `.hadolint.yaml`.
 
-Tool versions are pinned once, as `ARG`s in the `Dockerfile`: Terraform
-`1.17.1`, Vault `2.2.1`, Go `1.27.3`, Alpine `3.24.3`, golangci-lint `2.15.0`,
-hadolint `2.15.1`. Override per build, e.g.
-`make build BUILD_ARGS="--build-arg TERRAFORM_VERSION=1.17.0"`.
+Everything is pinned and verified. The Dockerfile's `FROM` lines pin the base
+images, Terraform `1.17.1`, Vault `2.2.1`, Go `1.27.3`, Alpine `3.24.3`,
+golangci-lint `2.15.0` and hadolint `2.15.1` by tag *and* digest; Go modules are
+checked against `go.sum`; `providers.tf` pins every provider to an exact version
+and `.terraform.lock.hcl` holds their package hashes, which the image build
+checks (it fails on any provider not listed). All of these were published before
+2026-11-15, ahead of the December 2026 HashiCorp CI compromise (HCSEC-2026-64).
+Renovate (`renovate.json`) proposes bumps; HashiCorp and provider updates are
+frozen there until a person removes the rule. Alpine packages come from Alpine's
+signed repositories and float within the pinned release.
 
 CI runs the same `check` stage on every push and pull request, then builds the
 multi-arch image. Pushes publish `<sha>`; `develop`
-also publishes `latest` and `<terraform version>` (read from the Dockerfile);
-`v*` tags publish the tag. It needs the `DOCKER_USERNAME` and
+also publishes `latest` and `tf-<terraform version>` (read from the Dockerfile);
+releases (managed by release-please) publish `<version>` and `<major>.<minor>`. It needs the `DOCKER_USERNAME` and
 `DOCKER_PASSWORD` secrets, and optionally a `DOCKER_IMAGE` repository variable.
 
 ## Upgrading from terraformer 1.x

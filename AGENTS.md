@@ -54,7 +54,14 @@ Never delete files. Move them into `_to_delete/` at the repo root, keeping their
 
 ## Versions
 
-Terraform, Vault, Go, Alpine, golangci-lint and hadolint versions are pinned once, as `ARG`s in the `Dockerfile`; Go also in `go.mod`. CI (`.github/workflows/ci.yml`) reads the Terraform version from the Dockerfile for the image tag, runs the `check` stage, then builds the multi-arch image and pushes to Docker Hub on push (`develop` → `latest` and the Terraform version tag).
+Everything is pinned and verified; do not loosen it.
+
+- Base images, Terraform, Vault, Go, Alpine, golangci-lint and hadolint are `FROM name:tag@sha256:...` lines in the `Dockerfile` (Terraform and Vault come from the official `hashicorp/terraform` and `hashicorp/vault` images). Keep versions literal, not `ARG`s, so Renovate can bump tag and digest together. Go also in `go.mod`; module hashes in `go.sum`.
+- `providers.tf` pins every provider to an exact version; `.terraform.lock.hcl` (committed) holds each provider's package hashes. The image build fails if a mirrored provider is not in the lock file. Change both together.
+- Everything was chosen from releases published on or before 2026-11-15, before the HashiCorp CI compromise (HCSEC-2026-64). `renovate.json` freezes HashiCorp, cloudflare and zitadel bumps until a person removes that rule.
+- GitHub Actions are pinned to commit SHAs with a `# vX.Y.Z` comment.
+
+CI (`.github/workflows/ci.yml`) reads the Terraform version from the Dockerfile's `FROM` line for the image tag, runs the `check` stage, then builds the multi-arch image and pushes to Docker Hub on push (`develop` → `latest` and `tf-<terraform version>`). Releases are cut by release-please (`.github/workflows/release-please.yml`), which tags `vX.Y.Z` and starts CI on the tag to publish `X.Y.Z` and `X.Y`.
 
 ## Consumers
 
