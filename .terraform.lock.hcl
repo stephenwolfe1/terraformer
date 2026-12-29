@@ -138,6 +138,15 @@ provider "registry.terraform.io/hashicorp/vault" {
   ]
 }
 
+provider "registry.terraform.io/synology-community/synology" {
+  version     = "0.6.11"
+  constraints = "0.6.11"
+  hashes = [
+    "zh:860173b9befc400c92a78e6d206a12f2a644aec6b3de02c8598b32da5e42a802",
+    "zh:e1b5cce6d8b2e0392b337ab4474f0b5f8a23ca0155c61805f0552aecb727bc8b",
+  ]
+}
+
 provider "registry.terraform.io/zitadel/zitadel" {
   version     = "3.8.7"
   constraints = "3.8.7"
