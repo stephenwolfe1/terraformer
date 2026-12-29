@@ -37,17 +37,18 @@ RUN terraform -chdir=/tmp/providers providers mirror -platform=${TARGETOS}_${TAR
 # lock file, and nothing may be missing or extra.
 RUN <<'EOF'
 set -eu
-zips=$(find /mirror -name '*.zip')
-for z in $zips; do
+have=0
+find /mirror -name '*.zip' > /tmp/zips
+while IFS= read -r z; do
   sum=$(sha256sum "$z")
   sum=${sum%% *}
   if ! grep -q "\"zh:${sum}\"" /tmp/providers.lock.hcl; then
     echo "provider package not in .terraform.lock.hcl: ${z} (sha256 ${sum})" >&2
     exit 1
   fi
-done
+  have=$((have + 1))
+done < /tmp/zips
 want=$(grep -c '^provider "' /tmp/providers.lock.hcl)
-have=$(find /mirror -name '*.zip' | wc -l)
 if [ "$want" -ne "$have" ]; then
   echo "lock file lists ${want} providers but the mirror has ${have}" >&2
   exit 1
