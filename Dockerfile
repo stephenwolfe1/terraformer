@@ -38,22 +38,24 @@ RUN terraform -chdir=/tmp/providers providers mirror -platform=${TARGETOS}_${TAR
 RUN <<'EOF'
 set -eu
 have=0
+bad=0
 find /mirror -name '*.zip' > /tmp/zips
 while IFS= read -r z; do
   sum=$(sha256sum "$z")
   sum=${sum%% *}
-  if ! grep -q "\"zh:${sum}\"" /tmp/providers.lock.hcl; then
-    echo "provider package not in .terraform.lock.hcl: ${z} (sha256 ${sum})" >&2
-    exit 1
+  if grep -q "\"zh:${sum}\"" /tmp/providers.lock.hcl; then
+    echo "ok       ${z##*/}"
+  else
+    echo "NOT IN .terraform.lock.hcl: ${z##*/} (sha256 ${sum})" >&2
+    bad=$((bad + 1))
   fi
   have=$((have + 1))
 done < /tmp/zips
 want=$(grep -c '^provider "' /tmp/providers.lock.hcl)
-if [ "$want" -ne "$have" ]; then
-  echo "lock file lists ${want} providers but the mirror has ${have}" >&2
+echo "lock file lists ${want} providers; mirror has ${have} packages; ${bad} unverified"
+if [ "$bad" -ne 0 ] || [ "$want" -ne "$have" ]; then
   exit 1
 fi
-echo "verified ${have} provider packages against .terraform.lock.hcl"
 EOF
 
 ########################
