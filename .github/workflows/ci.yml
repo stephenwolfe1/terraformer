@@ -16,8 +16,6 @@ concurrency:
 
 env:
   IMAGE: docker.io/${{ vars.DOCKER_IMAGE || 'stephenwolfe/terraformer' }}
-  # Push on branch/tag pushes, and on a manual run against a tag (release-please starts one).
-  PUSH: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref_type == 'tag') }}
 
 jobs:
   check:
@@ -40,9 +38,60 @@ jobs:
           cache-from: type=gha,scope=check
           cache-to: type=gha,scope=check,mode=max
 
+  # Pull requests and feature branches: build the multi-arch image, never push, no secrets.
   image:
     name: Build image
     needs: check
+    if: ${{ !((github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref_type == 'tag')) || (github.event_name == 'workflow_dispatch' && github.ref_type == 'tag')) }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Versions are pinned once, as tag@digest in the Dockerfile's FROM lines
+      - name: Read Terraform version
+        id: versions
+        run: echo "terraform=$(sed -n 's/^FROM .*hashicorp\/terraform:\([^@]*\)@.*/\1/p' Dockerfile | head -n 1)" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=sha,format=long,prefix=
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=tf-${{ steps.versions.outputs.terraform }},enable=${{ github.ref == 'refs/heads/develop' }}
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/develop' }}
+
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: false
+          provenance: mode=max
+          sbom: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            VERSION=${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
+            GIT_COMMIT=${{ github.sha }}
+            GIT_TREE_STATE=clean
+
+  # develop and release tags only. Docker Hub credentials live in the `dockerhub`
+  # environment, which is limited to those refs.
+  publish:
+    name: Publish image
+    needs: check
+    if: ${{ (github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref_type == 'tag')) || (github.event_name == 'workflow_dispatch' && github.ref_type == 'tag') }}
+    environment: dockerhub
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -70,7 +119,6 @@ jobs:
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/develop' }}
 
       - name: Login to Docker Hub
-        if: ${{ env.PUSH == 'true' }}
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
@@ -80,7 +128,7 @@ jobs:
         with:
           context: .
           platforms: linux/amd64,linux/arm64
-          push: ${{ env.PUSH == 'true' }}
+          push: true
           provenance: mode=max
           sbom: true
           tags: ${{ steps.meta.outputs.tags }}

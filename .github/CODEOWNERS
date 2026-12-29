@@ -1,0 +1,6 @@
+# Workflows, the image build and every pinned dependency need the maintainer's review.
+*                       @stephenwolfe1
+/.github/               @stephenwolfe1
+/Dockerfile             @stephenwolfe1
+/providers.tf           @stephenwolfe1
+/.terraform.lock.hcl    @stephenwolfe1
