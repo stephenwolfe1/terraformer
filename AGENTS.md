@@ -48,6 +48,10 @@ go test ./internal/terraform -run TestSubcommandArgs -v   # single test, if Go i
 - With a terminal, SIGINT is not forwarded (the tty already delivers it; a second one makes terraform exit without releasing locks).
 - Providers are mirrored at image build time from `providers.tf`; `terraform.rc` makes `registry.terraform.io` providers install only from `/providers`.
 
+## Removing files
+
+Never delete files. Move them into `_to_delete/` at the repo root, keeping their original path (`services/foo/old.tf` → `_to_delete/services/foo/old.tf`). `_to_delete/` is gitignored, so git sees the removal while a copy stays for review; the maintainer deletes it by hand. Mention anything moved there when reporting the change.
+
 ## Versions
 
 Terraform, Vault, Go, Alpine, golangci-lint and hadolint versions are pinned once, as `ARG`s in the `Dockerfile`; Go also in `go.mod`. CI (`.github/workflows/ci.yml`) reads the Terraform version from the Dockerfile for the image tag, runs the `check` stage, then builds the multi-arch image and pushes to Docker Hub on push (`develop` → `latest` and the Terraform version tag).

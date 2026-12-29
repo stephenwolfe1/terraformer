@@ -10,3 +10,4 @@ _dist
 **/*.tfstate.*
 **/*.tfplan
 **/.terraform.lock.hcl
+_to_delete
