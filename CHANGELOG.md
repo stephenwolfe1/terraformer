@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.1](https://github.com/stephenwolfe1/terraformer/compare/v2.0.0...v2.0.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **ci:** tag releases as vX.Y.Z without the component name ([#15](https://github.com/stephenwolfe1/terraformer/issues/15)) ([4e4ef0b](https://github.com/stephenwolfe1/terraformer/commit/4e4ef0bac14050b2f48efa2d83c79c64fee4b142))
+
 ## 2.0.0 (2026-12-29)
 
 
