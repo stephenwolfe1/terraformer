@@ -9,6 +9,7 @@ vendor/
 .terraform/
 .terraform-*/
 .terraform.lock.hcl
+!/.terraform.lock.hcl
 *.tfstate
 *.tfstate.*
 *.tfplan
@@ -19,3 +20,6 @@ crash.log
 .idea/
 .vscode/
 *.swp
+
+# Files staged for removal; review, then delete by hand (see AGENTS.md)
+_to_delete/

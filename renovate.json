@@ -1,0 +1,15 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:best-practices", ":semanticCommits"],
+  "minimumReleaseAge": "14 days",
+  "internalChecksFilter": "strict",
+  "dependencyDashboard": true,
+  "labels": ["dependencies"],
+  "packageRules": [
+    {
+      "description": "Incident freeze (HCSEC-2026-64): no HashiCorp Terraform, Vault or provider bumps until a person removes this rule",
+      "matchPackageNames": ["hashicorp/**", "cloudflare/cloudflare", "zitadel/zitadel"],
+      "enabled": false
+    }
+  ]
+}

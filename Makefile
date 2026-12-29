@@ -1,6 +1,6 @@
-# Tool versions are pinned in the Dockerfile (ARG lines). Override with e.g.
-#   make build BUILD_ARGS="--build-arg TERRAFORM_VERSION=1.17.0"
-IMAGE      ?= stephenwolfe/terraformer
+# Tool versions are pinned in the Dockerfile as tag@digest (FROM lines) and in
+# providers.tf + .terraform.lock.hcl. Change them there, never with build args.
+IMAGE      ?= ghcr.io/stephenwolfe1/terraformer
 TAG        ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo dev)
 PLATFORMS  ?= linux/amd64,linux/arm64
 BUILD_ARGS ?=
