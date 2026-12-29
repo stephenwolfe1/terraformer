@@ -34,7 +34,7 @@ Run the image directly:
 ```bash
 docker run --rm -it -v "$PWD:/terraform" -v "$HOME/.aws:/root/.aws:ro" \
   -e AWS_PROFILE -e ENVIRONMENT=dev -e REGION=us-east-1 \
-  stephenwolfe/terraformer plan services/network
+  ghcr.io/stephenwolfe1/terraformer plan services/network
 ```
 
 ## Commands
@@ -154,7 +154,7 @@ Example GitHub Actions step:
       -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_SESSION_TOKEN \
       -e ACCOUNT=prod -e ENVIRONMENT=production -e REGION=us-east-1 \
       -e SERVICES="network compute" -e TERRAFORMER_SAVE_PLAN=true \
-      stephenwolfe/terraformer plan
+      ghcr.io/stephenwolfe1/terraformer plan
     cat summary.md >> "$GITHUB_STEP_SUMMARY"
 ```
 
@@ -194,8 +194,11 @@ signed repositories and float within the pinned release.
 CI runs the same `check` stage on every push and pull request, then builds the
 multi-arch image. Pushes publish `<sha>`; `develop`
 also publishes `latest` and `tf-<terraform version>` (read from the Dockerfile);
-releases (managed by release-please) publish `<version>` and `<major>.<minor>`. It needs the `DOCKER_USERNAME` and
-`DOCKER_PASSWORD` secrets, and optionally a `DOCKER_IMAGE` repository variable.
+releases (managed by release-please) publish `<version>` and `<major>.<minor>`.
+
+Images are published to `ghcr.io/stephenwolfe1/terraformer` with the workflow's own
+`GITHUB_TOKEN`; no registry secrets are needed. Older tags remain on Docker Hub
+(`stephenwolfe/terraformer`) but are no longer updated.
 
 ## Upgrading from terraformer 1.x
 

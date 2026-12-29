@@ -1,6 +1,6 @@
 # Tool versions are pinned in the Dockerfile as tag@digest (FROM lines) and in
 # providers.tf + .terraform.lock.hcl. Change them there, never with build args.
-IMAGE      ?= stephenwolfe/terraformer
+IMAGE      ?= ghcr.io/stephenwolfe1/terraformer
 TAG        ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo dev)
 PLATFORMS  ?= linux/amd64,linux/arm64
 BUILD_ARGS ?=

@@ -61,7 +61,7 @@ Everything is pinned and verified; do not loosen it.
 - Everything was chosen from releases published on or before 2026-11-15, before the HashiCorp CI compromise (HCSEC-2026-64). `renovate.json` freezes HashiCorp, cloudflare and zitadel bumps until a person removes that rule.
 - GitHub Actions are pinned to commit SHAs with a `# vX.Y.Z` comment.
 
-CI (`.github/workflows/ci.yml`) reads the Terraform version from the Dockerfile's `FROM` line for the image tag, runs the `check` stage, then builds the multi-arch image and pushes to Docker Hub on push (`develop` → `latest` and `tf-<terraform version>`). Releases are cut by release-please (`.github/workflows/release-please.yml`), which tags `vX.Y.Z` and starts CI on the tag to publish `X.Y.Z` and `X.Y`.
+CI (`.github/workflows/ci.yml`) reads the Terraform version from the Dockerfile's `FROM` line for the image tag, runs the `check` stage, then builds the multi-arch image and pushes to `ghcr.io/stephenwolfe1/terraformer` (using `GITHUB_TOKEN`, only from `develop` and `v*` tags, in the `ghcr` environment) (`develop` → `latest` and `tf-<terraform version>`). Releases are cut by release-please (`.github/workflows/release-please.yml`), which tags `vX.Y.Z` with a GitHub App token (so the tag triggers CI) and CI publishes `X.Y.Z` and `X.Y`.
 
 ## Consumers
 
